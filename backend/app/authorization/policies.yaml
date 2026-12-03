@@ -1,0 +1,109 @@
+version: 1
+default_effect: deny
+
+policies:
+  - id: project.create.authenticated
+    description: Any authenticated user may create a project and becomes its owner.
+    action: project:create
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_authenticated
+
+  - id: project.view.member
+    description: A user can only view projects of which they are a member.
+    action: project:view
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_member
+
+  - id: project.update.owner
+    description: Only the project owner may update project details.
+    action: project:update
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_owner
+
+  - id: project.delete.owner
+    description: Only the project owner may delete a project.
+    action: project:delete
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_owner
+
+  - id: project.view_members.member
+    description: Project members may list the members of the project.
+    action: project:view_members
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_member
+
+  - id: project.add_member.owner
+    description: Only the project owner may add members to a project.
+    action: project:add_member
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_owner
+
+  - id: project.remove_member.owner
+    description: Only the project owner may remove members from a project.
+    action: project:remove_member
+    resource_type: project
+    effect: allow
+    conditions:
+      - is_project_owner
+
+  - id: task.create.project_member
+    description: Only project members may create tasks in a project.
+    action: task:create
+    resource_type: task
+    effect: allow
+    conditions:
+      - is_task_project_member
+
+  - id: task.view.project_member
+    description: Only members of the owning project may view a task.
+    action: task:view
+    resource_type: task
+    effect: allow
+    conditions:
+      - is_task_project_member
+
+  - id: task.update.creator
+    description: The user who created the task may update it.
+    action: task:update
+    resource_type: task
+    effect: allow
+    conditions:
+      - is_task_creator
+
+  - id: task.update.assignee
+    description: The user the task is assigned to may update it.
+    action: task:update
+    resource_type: task
+    effect: allow
+    conditions:
+      - is_task_assignee
+
+  - id: task.delete.todo_and_project_owner
+    description: A task may only be deleted when its status is Todo and the requester owns the project.
+    action: task:delete
+    resource_type: task
+    effect: allow
+    conditions:
+      - task_status_is_todo
+      - is_task_project_owner
+
+  - id: task.complete.assigned_and_complete
+    description: A task may only be completed when it has an assignee and all required information.
+    action: task:complete
+    resource_type: task
+    effect: allow
+    conditions:
+      - task_has_assignee
+      - task_required_fields_completed
